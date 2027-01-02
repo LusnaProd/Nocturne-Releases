@@ -160,3 +160,5 @@ jobs:
 # Test retry: construct Unicode dash in Windows PowerShell without relying on script encoding.
 
 # Test retry: include render revision in the extracted lifecycle harness.
+
+# Verify cached comparison selection with an isolated ownership stub.

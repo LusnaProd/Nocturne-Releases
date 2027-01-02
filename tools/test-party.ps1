@@ -36,6 +36,8 @@ public class PartyProbe {
  private class PartyPerson { public string Id="",Name="",AvatarPath=""; }
  private class PartyGame {public string Name="",App,Platform,Cover,XboxProduct,XboxArt;public Guid Id;public bool Installed,Steam,PassDesktop,Multi,Coop,Pvp,Cross,Solo;public object Modes;}
  private class PartyLicenses {public HashSet<string> DirectIds=new HashSet<string>(),BorrowIds=new HashSet<string>();}
+ private class PartyOwned {}
+ private static bool PartyKnows(Dictionary<string,PartyOwned> owned,string id){return owned.ContainsKey(id);}
  private class PartyMod {}
  private class PartyCapacity {}
  private static bool stopped=false;
@@ -50,6 +52,8 @@ public class PartyProbe {
  private BitmapImage ReadImage(string path,int width){return null;}
  private readonly List<PartyGame> libraryGames=new List<PartyGame>();
  private List<PartyGame> games=new List<PartyGame>();
+ private Dictionary<string,PartyOwned> owned=new Dictionary<string,PartyOwned>();
+ private void BuildComparison(){}
  private Dictionary<string,PartyMod> mods=new Dictionary<string,PartyMod>();
  private Dictionary<string,PartyCapacity> caps=new Dictionary<string,PartyCapacity>();
  private string modsPath="",capacityPath="",compareMessage="";
