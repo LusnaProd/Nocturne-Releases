@@ -1,13 +1,5 @@
 # Nocturne-Releases
 
-Dépôt public de distribution de Nocturne, projet indépendant pour Playnite.
+Distribution publique de Nocturne, projet indépendant pour Playnite. Auteur : Lusna. Remerciements à Abby, à Playnite (Josef Nemec et ses contributeurs) et à sa communauté.
 
-## Bêta technique 0.2.5
-
-Test du canal de mise à jour signé de Nocturne Manager uniquement. Le thème et les autres extensions ne font pas partie de cette publication. La clé publique de test est temporaire ; elle ne doit pas servir de référence de confiance pour une future publication stable.
-
-- Flux : `feeds/beta.json`
-- Clé publique de test : `feeds/public-key.xml`
-- Paquet : `beta/0.2.5/Nocturne_Manager_BETA_0.2.5.zip`
-
-Auteur : Lusna. Remerciements à Abby, à Playnite (Josef Nemec et ses contributeurs) et à sa communauté. Nocturne n'est pas affilié à Playnite.
+La publication de test 0.2.5 reste disponible dans `beta/0.2.5/`, avec son flux et sa clé de test historiques. La 0.2.7 est une candidate Manager uniquement, non signée tant que le workflow de publication et la clé permanente ne sont pas configurés. Le futur flux bêta sera `feeds/beta-v2.json`. Aucune clé privée ne doit être ajoutée au dépôt. Le thème et les autres extensions ne font pas partie de cette publication.
