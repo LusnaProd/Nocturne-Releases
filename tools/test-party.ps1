@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml,System.Web.Extensions,System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.16.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.17.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('SteamConnect.cs').Open())
  try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}
@@ -28,11 +28,13 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 public class PartyProbe {
- private class Config {}
+ private class Config {public string SteamId="self";}
  private class PartyPerson { public string Id="",Name="",AvatarPath=""; }
- private class PartyGame {public string Name="";}
+ private class PartyGame {public string Name="",App,Platform,Cover,XboxProduct,XboxArt;public Guid Id;public bool Installed,Steam,PassDesktop,Multi,Coop,Pvp,Cross,Solo;public object Modes;}
  private class PartyLicenses {public HashSet<string> DirectIds=new HashSet<string>(),BorrowIds=new HashSet<string>();}
  private class PartyMod {}
  private class PartyCapacity {}
@@ -51,7 +53,7 @@ public class PartyProbe {
  private Dictionary<string,PartyMod> mods=new Dictionary<string,PartyMod>();
  private Dictionary<string,PartyCapacity> caps=new Dictionary<string,PartyCapacity>();
  private string modsPath="",capacityPath="",compareMessage="";
- private bool busy=false,binding=false,closed=false,familyLoading=false,analysisPaused=false;
+ private bool busy=false,binding=false,closed=false,familyLoading=false,analysisPaused=false,partyReindex=false;
  private int checkedFriends,totalFriends,displayLimit=36,renderRevision;
  private DispatcherTimer compareTimer,analysisTimer,gameFilterTimer,friendFilterTimer;
  private ListBox people; private TextBox search,gameSearch;
@@ -102,9 +104,16 @@ $suffix=@'
   var choice=Descendants(membersPanel).OfType<ComboBox>().Single();choice.SelectedIndex=1;
   if(groupPass["test"]!=0)throw new Exception("Game Pass choice not scoped to selected member");
   passTitles[0]=new HashSet<string>(new[]{"Example game"},StringComparer.OrdinalIgnoreCase);
-  var sample=new PartyGame{Name="Example game"};var licenses=new PartyLicenses();
+  var sample=new PartyGame{Name="Example game"};var licenses=new PartyLicenses();licenses.DirectIds.Add("self");
   if(!PassCandidate(sample,licenses,new[]{"test"})||PassCandidate(sample,licenses,new[]{"test","other"})||PassCandidate(new PartyGame{Name="Example game 2"},licenses,new[]{"test"}))throw new Exception("Game Pass candidate matching unsafe");
   licenses.DirectIds.Add("other");if(!PassCandidate(sample,licenses,new[]{"test","other"}))throw new Exception("Mixed Steam and Game Pass candidate rejected");
+  selfPassPlan=2;groupPass["test"]=2;
+  passProducts[2]=new Dictionary<string,PassEntry>{{"EXAMPLE00001",new PassEntry{Id="EXAMPLE00001",Title="Example Xbox only",Desktop=true}}};
+  var common=CommonPassGames(new[]{"test"}).Single();
+  if(common.XboxProduct!="EXAMPLE00001"||common.Steam||!PassCandidate(common,new PartyLicenses(),new[]{"test"})||CommonPassGames(new[]{"test","other"}).Any())throw new Exception("Xbox-only intersection failed");
+  groupPass["test"]=1;passProducts[1]=new Dictionary<string,PassEntry>{{"EXAMPLE00002",new PassEntry{Id="EXAMPLE00002",Title="Example Xbox only",Desktop=true}}};
+  if(CommonPassGames(new[]{"test"}).Any())throw new Exception("Different product editions wrongly matched");
+  Suspend();if(!suspended||analysisTimer.IsEnabled)throw new Exception("Page suspension failed");suspended=false;
   if(!compareTimer.IsEnabled||!compare.IsEnabled)throw new Exception("Comparison was not scheduled");
   selected.Clear();SelectionUpdated();if(groupPass.Count!=0||membersPanel.Children.Count!=0||membersScroll.Visibility!=Visibility.Collapsed)throw new Exception("Group declarations leaked after removal");if(compareTimer.IsEnabled)throw new Exception("Empty group scheduled comparison");
   var converter=new PartyCardWidth();

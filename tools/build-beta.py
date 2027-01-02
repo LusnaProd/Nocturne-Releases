@@ -2,7 +2,7 @@
 import base64, hashlib, io, json, pathlib, zipfile, xml.etree.ElementTree as ET
 from verify import names_ok, scan, parse_yaml, SENSITIVE_BASENAME
 root=pathlib.Path('.')
-version='0.2.21'
+version='0.2.22'
 out=root/'beta'/version
 out.mkdir(parents=True,exist_ok=True)
 source=json.loads((root/'feeds/source-v2.json').read_text(encoding='utf-8'))
@@ -16,10 +16,11 @@ def pack(files):
    x=zipfile.ZipInfo(n,(1980,1,1,0,0,0));x.compress_type=zipfile.ZIP_DEFLATED;x.external_attr=0o100644<<16;z.writestr(x,data)
  return b.getvalue()
 specs=[
+ ('Nocturne_GamePass_v0.1.10.pext','NocturneGamePass_bdb74511-62cb-4e51-94fa-bfd57c1ca75e','Nocturne Game Pass','0.1.10',{'GamePass.cs','GamePass.psm1','Initialize.ps1','LISEZ-MOI.txt','CREDITS.txt','extension.yaml'}),
  ('Nocturne_Manager_v0.2.16.pext','NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7','Nocturne Manager','0.2.16',{'Bridge.cs','CREDITS.txt','Center.ps1','Inventory.json','LISEZ-MOI.txt','ManagerCore.ps1','NocturneManager.psm1','RemoteFetch.ps1','Worker.ps1','extension.yaml'}),
  ('Nocturne_Library_Tools_v0.8.4.pext','NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa','Nocturne Library Tools','0.8.4',{'CREDITS.txt','CatalogStatisticsReader.ps1','DiscoveryProvider.cs','Initialize.ps1','LISEZ-MOI.txt','LibraryTools.cs','LibraryTools.psm1','NocturneDiscoveryProvider.dll','extension.yaml'}),
  ('Nocturne_Devices_v0.1.4.pext','NocturneDevices_f7426be6-897b-48ce-89bf-2ed53b30d479','Nocturne Devices','0.1.4',{'CREDITS.txt','Devices.cs','Devices.psm1','Initialize.ps1','LISEZ-MOI.txt','extension.yaml'}),
- ('Nocturne_Universal_Connect_v0.6.16.pext','NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602','Nocturne Universal Connect','0.6.16',{'CREDITS.txt','CatalogReader.ps1','LISEZ-MOI.txt','SteamConnect.cs','SteamConnect.psm1','extension.yaml'})
+ ('Nocturne_Universal_Connect_v0.6.17.pext','NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602','Nocturne Universal Connect','0.6.17',{'CREDITS.txt','CatalogReader.ps1','LISEZ-MOI.txt','SteamConnect.cs','SteamConnect.psm1','extension.yaml'})
 ]
 packages={};components=[]
 for filename,id,name,v,allowlist in specs:
@@ -62,4 +63,4 @@ manifest={'schema':1,'channel':'beta','version':version,'components':components}
 bundle=pack({'release.json':json.dumps(manifest,indent=2).encode(),**packages})
 with zipfile.ZipFile(io.BytesIO(bundle)) as z:names_ok(z);assert z.testzip() is None
 (out/('Nocturne_Manager_BETA_'+version+'.zip')).write_bytes(bundle)
-print('Audited five-component publication created.')
+print('Audited six-component publication created.')
