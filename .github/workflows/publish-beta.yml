@@ -20,7 +20,7 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.17/Nocturne_Manager_BETA_0.2.17.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.18/Nocturne_Manager_BETA_0.2.18.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
@@ -52,7 +52,7 @@ jobs:
         shell: powershell
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem, System.Core
-          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.1.pext'))
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.2.pext'))
           try {
             $reader = [IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
             try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -105,7 +105,7 @@ jobs:
           Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core -ErrorAction Stop
           [StorageProbe]::Run()
           Write-Host 'Storage grouping, activity, favorites, busy, unknown size and shared-folder checks passed.'
-      - name: Test embedded party UI and lifecycle on Windows
+      - name: Test embedded party page lifecycle on Windows
         shell: powershell
         run: ./tools/test-party.ps1
       - name: Sign release manifest
@@ -118,6 +118,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.17/Nocturne_Manager_BETA_0.2.17.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.17 beta"
+          git add -- beta/0.2.18/Nocturne_Manager_BETA_0.2.18.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.18 beta"
           git push origin HEAD:main
