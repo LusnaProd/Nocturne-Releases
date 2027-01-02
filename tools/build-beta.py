@@ -2,7 +2,7 @@
 import base64, hashlib, io, json, pathlib, zipfile, xml.etree.ElementTree as ET
 from verify import names_ok, scan, parse_yaml, SENSITIVE_BASENAME
 root=pathlib.Path('.')
-version='0.2.16'
+version='0.2.17'
 out=root/'beta'/version
 out.mkdir(parents=True,exist_ok=True)
 source=json.loads((root/'feeds/source-v2.json').read_text(encoding='utf-8'))
@@ -17,7 +17,9 @@ def pack(files):
  return b.getvalue()
 specs=[
  ('Nocturne_Manager_v0.2.16.pext','NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7','Nocturne Manager','0.2.16',{'Bridge.cs','CREDITS.txt','Center.ps1','Inventory.json','LISEZ-MOI.txt','ManagerCore.ps1','NocturneManager.psm1','RemoteFetch.ps1','Worker.ps1','extension.yaml'}),
- ('Nocturne_Library_Tools_v0.8.0.pext','NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa','Nocturne Library Tools','0.8.0',{'CREDITS.txt','CatalogStatisticsReader.ps1','DiscoveryProvider.cs','Initialize.ps1','LISEZ-MOI.txt','LibraryTools.cs','LibraryTools.psm1','NocturneDiscoveryProvider.dll','extension.yaml'})
+ ('Nocturne_Library_Tools_v0.8.1.pext','NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa','Nocturne Library Tools','0.8.1',{'CREDITS.txt','CatalogStatisticsReader.ps1','DiscoveryProvider.cs','Initialize.ps1','LISEZ-MOI.txt','LibraryTools.cs','LibraryTools.psm1','NocturneDiscoveryProvider.dll','extension.yaml'}),
+ ('Nocturne_Devices_v0.1.4.pext','NocturneDevices_f7426be6-897b-48ce-89bf-2ed53b30d479','Nocturne Devices','0.1.4',{'CREDITS.txt','Devices.cs','Devices.psm1','Initialize.ps1','LISEZ-MOI.txt','extension.yaml'}),
+ ('Nocturne_Universal_Connect_v0.6.12.pext','NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602','Nocturne Universal Connect','0.6.12',{'CREDITS.txt','CatalogReader.ps1','LISEZ-MOI.txt','SteamConnect.cs','SteamConnect.psm1','extension.yaml'})
 ]
 packages={};components=[]
 for filename,id,name,v,allowlist in specs:
@@ -29,8 +31,9 @@ for filename,id,name,v,allowlist in specs:
   files['OfficialSource.json']=(root/'feeds/source-v2.json').read_bytes()
   inv=json.loads(files['Inventory.json'])
   assert len(inv)==11 and all(isinstance(x[k],str) for x in inv for k in ('id','kind','version'))
-  for _,expected_id,_,expected_version,_ in specs:assert any(x['id']==expected_id and x['version']==expected_version for x in inv)
- else:
+  for _,expected_id,_,expected_version,_ in specs:
+   assert any(x['id']==expected_id and x['kind']=='extension' and (x['version']==expected_version if expected_id.startswith('NocturneManager_') else tuple(map(int,x['version'].split('.'))) <= tuple(map(int,expected_version.split('.')))) for x in inv)
+ elif id.startswith('NocturneLibraryTools_'):
   assert hashlib.sha256(files['NocturneDiscoveryProvider.dll']).hexdigest()=='065629c1d154ae7d1933eb6a21f0133fbe27e8184b2278b61ac8d306a9ad00ae'
  for n,data in files.items():
   assert not SENSITIVE_BASENAME.search(n) and not scan(data,pathlib.Path(n).suffix),n
@@ -43,4 +46,4 @@ manifest={'schema':1,'channel':'beta','version':version,'components':components}
 bundle=pack({'release.json':json.dumps(manifest,indent=2).encode(),**packages})
 with zipfile.ZipFile(io.BytesIO(bundle)) as z:names_ok(z);assert z.testzip() is None
 (out/('Nocturne_Manager_BETA_'+version+'.zip')).write_bytes(bundle)
-print('Audited two-component publication created.')
+print('Audited four-component publication created.')

@@ -28,9 +28,9 @@ try {
         [IO.File]::WriteAllText($sourcePath,($source|ConvertTo-Json -Compress),$utf8)
         return
     }
-    $path=Join-Path $root 'beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip'
+    $path=Join-Path $root 'beta/0.2.17/Nocturne_Manager_BETA_0.2.17.zip'
     $bundleHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-    $payload=[ordered]@{schema=1;channel='beta';version='0.2.16';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.16'},[ordered]@{id='NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa';name='Nocturne Library Tools';kind='extension';version='0.8.0'})}
+    $payload=[ordered]@{schema=1;channel='beta';version='0.2.17';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.17/Nocturne_Manager_BETA_0.2.17.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.16'},[ordered]@{id='NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa';name='Nocturne Library Tools';kind='extension';version='0.8.1'},[ordered]@{id='NocturneDevices_f7426be6-897b-48ce-89bf-2ed53b30d479';name='Nocturne Devices';kind='extension';version='0.1.4'},[ordered]@{id='NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602';name='Nocturne Universal Connect';kind='extension';version='0.6.12'})}
     $bytes=$utf8.GetBytes(($payload|ConvertTo-Json -Depth 6 -Compress))
     $sig=$rsa.SignData($bytes,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
     if(-not $rsa.VerifyData($bytes,$sig,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)){throw 'Signature self-test failed.'}
