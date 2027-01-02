@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml,System.Web.Extensions,System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.12.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.13.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('SteamConnect.cs').Open())
  try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}
@@ -21,6 +21,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Globalization;
@@ -56,6 +57,7 @@ public class PartyProbe {
  private StackPanel cards; private ScrollViewer resultsScroll;
  private Random random=new Random();
  private List<Border> randomCards=new List<Border>();
+ private HashSet<Guid> expandedCards=new HashSet<Guid>();
  private Dictionary<string,object> images=new Dictionary<string,object>();
  private static readonly Dictionary<string,SolidColorBrush> palette=new Dictionary<string,SolidColorBrush>(StringComparer.OrdinalIgnoreCase);
  private void LoadDeclaredFamily(){}
@@ -72,15 +74,24 @@ public class PartyProbe {
  private void SchedulePartyAnalysis(){}
 '@
 $suffix=@'
+ private IEnumerable<DependencyObject> Descendants(DependencyObject node){
+  foreach(var child in LogicalTreeHelper.GetChildren(node).OfType<DependencyObject>()){
+   yield return child;foreach(var desc in Descendants(child))yield return desc;
+  }
+ }
  internal void Test(){
   if(Window!=null || Root==null)throw new Exception("Embedded mode unexpectedly created a window");
+  var surface=Root as DockPanel;
+  if(surface==null||surface.Margin!=new Thickness(0)||surface.Opacity!=1||((SolidColorBrush)surface.Background).Color.A!=255||!surface.ClipToBounds)throw new Exception("Page surface is not fully opaque and clipped");
   var host=new ContentControl{Content=Root};host.Measure(new Size(1400,850));host.Arrange(new Rect(0,0,1400,850));
   if(people==null||familyButton==null||compare==null||randomButton==null||resultsScroll==null)throw new Exception("Missing controls");
+  var expanders=Descendants(Root).OfType<Expander>().ToList();
+  if(expanders.Count!=2||expanders.Any(e=>e.IsExpanded))throw new Exception("Advanced controls are not collapsed by default");
   selected.Add("test");SelectionUpdated();
   if(!compareTimer.IsEnabled||!compare.IsEnabled)throw new Exception("Comparison was not scheduled");
   selected.Clear();SelectionUpdated();if(compareTimer.IsEnabled)throw new Exception("Empty group scheduled comparison");
   var converter=new PartyCardWidth();
-  if((double)converter.Convert(900.0,typeof(double),null,CultureInfo.InvariantCulture)!=370.0||(double)converter.Convert(300.0,typeof(double),null,CultureInfo.InvariantCulture)!=288.0)throw new Exception("Responsive card width failed");
+  if((double)converter.Convert(900.0,typeof(double),null,CultureInfo.InvariantCulture)!=425.0||(double)converter.Convert(300.0,typeof(double),null,CultureInfo.InvariantCulture)!=288.0)throw new Exception("Responsive card width failed");
   analysisTimer.Start();compareTimer.Start();gameFilterTimer.Start();friendFilterTimer.Start();
   Close();Close();
   if(!closed||!cancel.IsCancellationRequested||analysisTimer.IsEnabled||compareTimer.IsEnabled||gameFilterTimer.IsEnabled||friendFilterTimer.IsEnabled)throw new Exception("Page closure did not cancel work");
@@ -97,3 +108,43 @@ $suffix=@'
 Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core,System.Xaml,WindowsBase,PresentationFramework,PresentationCore,System.Web.Extensions -IgnoreWarnings -ErrorAction Stop
 [PartyProbe]::Run()
 Write-Host 'Embedded WPF constructor, group selection debounce, card width and cancellation verified with synthetic data (no Steam connection).'
+
+# Check the actual native-view hiding/restoring implementation used by Library Tools.
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.2.pext'))
+try {
+ $reader=[IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
+ try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}
+} finally {$zip.Dispose()}
+$nativeLogic=Part '        private static FrameworkElement partyNativeView;' '        private static void PublishDashboardPage'
+$nativePrefix=@'
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+public class PartyNativeProbe {
+'@
+$nativeSuffix=@'
+ public static void Run(){
+  var native=new ContentControl();
+  var host=new Grid();
+  var page=new ContentControl();
+  host.Children.Add(native);host.Children.Add(page);
+  HidePartyNative(native);
+  if(native.Visibility!=Visibility.Hidden||native.Parent!=host)throw new Exception("Native view was not hidden in place.");
+  RestorePartyNative();
+  if(native.Visibility!=Visibility.Visible||native.ReadLocalValue(UIElement.VisibilityProperty)!=DependencyProperty.UnsetValue||native.Parent!=host)throw new Exception("Native view default was not restored.");
+  native.Visibility=Visibility.Collapsed;
+  HidePartyNative(native);RestorePartyNative();
+  if(native.Visibility!=Visibility.Collapsed)throw new Exception("Native local visibility was not restored.");
+  var source=new Border{Visibility=Visibility.Visible};
+  native.SetBinding(UIElement.VisibilityProperty,new Binding("Visibility"){Source=source,Mode=BindingMode.OneWay});
+  HidePartyNative(native);
+  if(native.Visibility!=Visibility.Hidden||!BindingOperations.IsDataBound(native,UIElement.VisibilityProperty))throw new Exception("Native binding was lost or visibility wrong.");
+  RestorePartyNative();
+  if(native.Visibility!=Visibility.Visible||!BindingOperations.IsDataBound(native,UIElement.VisibilityProperty))throw new Exception("Native binding was not restored.");
+ }
+}
+'@
+Add-Type -TypeDefinition ($nativePrefix+$nativeLogic+$nativeSuffix) -Language CSharp -ReferencedAssemblies System.Core,System.Xaml,WindowsBase,PresentationFramework,PresentationCore -ErrorAction Stop
+[PartyNativeProbe]::Run()
+Write-Host 'Native view remains attached, hidden for Party, restored with default/local/bound visibility.'
