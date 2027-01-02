@@ -20,7 +20,7 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.14/Nocturne_Manager_BETA_0.2.14.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
@@ -29,6 +29,25 @@ jobs:
       - name: Build and verify Manager-only release
         shell: pwsh
         run: python tools/build-beta.py
+      - name: Validate notification WPF templates
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Manager_v0.2.15.pext'))
+          try {
+            $reader = [IO.StreamReader]::new($zip.GetEntry('Bridge.cs').Open())
+            try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          } finally { $zip.Dispose() }
+          foreach ($pair in @(@('BellMarkup','Counter'), @('PanelMarkup','NocturneCenterRows'))) {
+            $match = [regex]::Match($source, ('(?s)private const string '+$pair[0]+'=@"(.*?)";'))
+            if (-not $match.Success) { throw 'Missing notification template.' }
+            $template = [System.Windows.Markup.XamlReader]::Parse($match.Groups[1].Value)
+            $control = if ($pair[0] -eq 'BellMarkup') { New-Object System.Windows.Controls.CheckBox } else { New-Object System.Windows.Controls.ContentControl }
+            $control.Template = $template
+            [void]$control.ApplyTemplate()
+            if (-not $template.FindName($pair[1],$control)) { throw 'Missing notification template part.' }
+          }
       - name: Sign release manifest
         shell: pwsh
         env:
@@ -39,6 +58,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.14/Nocturne_Manager_BETA_0.2.14.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.14 beta"
+          git add -- beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.15 beta"
           git push origin HEAD:main
