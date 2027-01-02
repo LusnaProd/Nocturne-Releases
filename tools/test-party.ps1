@@ -52,7 +52,7 @@ public class PartyProbe {
  private Dictionary<string,PartyCapacity> caps=new Dictionary<string,PartyCapacity>();
  private string modsPath="",capacityPath="",compareMessage="";
  private bool busy=false,binding=false,closed=false,familyLoading=false,analysisPaused=false;
- private int checkedFriends,totalFriends,displayLimit=36;
+ private int checkedFriends,totalFriends,displayLimit=36,renderRevision;
  private DispatcherTimer compareTimer,analysisTimer,gameFilterTimer,friendFilterTimer;
  private ListBox people; private TextBox search,gameSearch;
  private ComboBox players,mode,scope;
