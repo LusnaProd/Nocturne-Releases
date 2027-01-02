@@ -20,7 +20,7 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.18/Nocturne_Manager_BETA_0.2.18.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.19/Nocturne_Manager_BETA_0.2.19.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
@@ -105,6 +105,9 @@ jobs:
           Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core -ErrorAction Stop
           [StorageProbe]::Run()
           Write-Host 'Storage grouping, activity, favorites, busy, unknown size and shared-folder checks passed.'
+      - name: Compile complete Universal Connect and test startup on Windows
+        shell: powershell
+        run: ./tools/test-universal-startup.ps1
       - name: Test embedded party page lifecycle on Windows
         shell: powershell
         run: ./tools/test-party.ps1
@@ -118,6 +121,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.18/Nocturne_Manager_BETA_0.2.18.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.18 beta"
+          git add -- beta/0.2.19/Nocturne_Manager_BETA_0.2.19.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.19 beta"
           git push origin HEAD:main
