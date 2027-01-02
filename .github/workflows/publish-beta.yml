@@ -1,4 +1,4 @@
-name: Publish signed Manager beta
+name: Publish signed Nocturne beta
 on:
   workflow_dispatch:
   push:
@@ -20,13 +20,13 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
           NOCTURNE_SIGNING_KEY: ${{ secrets.NOCTURNE_SIGNING_KEY }}
         run: ./tools/sign-beta.ps1 -Mode Prepare
-      - name: Build and verify Manager-only release
+      - name: Build and verify two-component release
         shell: pwsh
         run: python tools/build-beta.py
       - name: Validate notification WPF templates
@@ -34,7 +34,7 @@ jobs:
         run: |
           Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml
           Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Manager_v0.2.15.pext'))
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Manager_v0.2.16.pext'))
           try {
             $reader = [IO.StreamReader]::new($zip.GetEntry('Bridge.cs').Open())
             try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -48,6 +48,63 @@ jobs:
             [void]$control.ApplyTemplate()
             if (-not $template.FindName($pair[1],$control)) { throw 'Missing notification template part.' }
           }
+      - name: Test storage grouping and recommendation logic on Windows
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem, System.Core
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.0.pext'))
+          try {
+            $reader = [IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
+            try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          } finally { $zip.Dispose() }
+          $begin = $source.IndexOf('        private sealed class StorageInstallation {')
+          $end = $source.IndexOf('        private static void StorageUninstall(Guid id)')
+          if ($begin -lt 0 -or $end -le $begin) { throw 'Storage implementation not found.' }
+          $logic = $source.Substring($begin,$end-$begin)
+          $baseBegin = $source.IndexOf('        private static string DiskOf(Game g)')
+          $baseEnd = $source.IndexOf('        private static string BytesLabel(double bytes)')
+          if ($baseBegin -lt 0 -or $baseEnd -le $baseBegin) { throw 'Storage primitives not found.' }
+          $logic = $source.Substring($baseBegin,$baseEnd-$baseBegin) + $logic
+          $prefix = @'
+          using System;
+          using System.IO;
+          using System.Linq;
+          using System.Collections.Generic;
+          public class Game {
+            public Guid Id=Guid.NewGuid(), PluginId;
+            public string Name, InstallDirectory, Store;
+            public ulong? InstallSize;
+            public ulong Playtime;
+            public DateTime? LastActivity;
+            public bool Hidden, Favorite, IsRunning, IsLaunching, IsInstalling, IsUninstalling;
+          }
+          public class StorageProbe {
+            private static readonly Guid steamPlugin=new Guid("cb91dfc9-b977-43bf-8e70-55f46e410fab");
+            private static string SourceName(Game g) { return g.Store??"Unknown"; }
+          '@
+          $suffix = @'
+            public static void Run() {
+              var cutoff = new DateTime(2026,1,1);
+              var a = new Game{Name="A",InstallDirectory=@"C:\Games\Sample",InstallSize=100,LastActivity=cutoff.AddDays(-1),Store="Steam",Playtime=20};
+              var b = new Game{Name="A copy",InstallDirectory=@"c:\Games\Sample\",InstallSize=150,LastActivity=cutoff.AddDays(1),Store="Epic"};
+              var c = new Game{Name="B",InstallDirectory=@"D:\Games\Other",InstallSize=80,LastActivity=cutoff.AddDays(-1),Store="Epic"};
+              var d = new Game{Name="C",InstallDirectory=@"D:\Games\Favorite",InstallSize=90,Favorite=true,LastActivity=cutoff.AddDays(-1),Store="Epic"};
+              var e = new Game{Name="D",InstallDirectory=@"D:\Games\Unplayed",InstallSize=60,Store="Epic"};
+              var f = new Game{Name="E",InstallDirectory=@"D:\Games\Busy",InstallSize=200,LastActivity=cutoff.AddDays(-1),IsRunning=true,Store="Epic"};
+              var g = new Game{Name="F",InstallDirectory=@"D:\Games\Unknown",LastActivity=cutoff.AddDays(-1),Store="Epic"};
+              var items=StorageInstallations(new[]{a,b,c,d,e,f,g});
+              if(items.Count!=6 || items.Sum(x=>x.Bytes)!=580)throw new Exception("Physical grouping or bytes mismatch");
+              var group=items.Single(x=>x.Games.Count==2);
+              if(group.Bytes!=150 || group.LastActivity!=b.LastActivity || group.Store=="Steam" || group.Store=="Epic" || StorageSuggested(group,cutoff))throw new Exception("Shared folder policy mismatch");
+              var suggested=items.Where(x=>StorageSuggested(x,cutoff)).ToList();
+              if(suggested.Count!=1 || suggested[0].Representative.Id!=c.Id)throw new Exception("Recommendation protections failed");
+              if(!items.Single(x=>x.Representative.Id==e.Id).NeverPlayed)throw new Exception("No-session category failed");
+            }
+          }
+          '@
+          Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core -ErrorAction Stop
+          [StorageProbe]::Run()
+          Write-Host 'Storage grouping, activity, favorites, busy, unknown size and shared-folder checks passed.'
       - name: Sign release manifest
         shell: pwsh
         env:
@@ -58,6 +115,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.15 beta"
+          git add -- beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.16 beta"
           git push origin HEAD:main
