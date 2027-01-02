@@ -27,11 +27,11 @@ using System.Globalization;
 using System.Web.Script.Serialization;
 public class PartyProbe {
  private class Config {}
- private class PartyPerson { public string Id; }
+ private class PartyPerson { public string Id=""; }
  private class PartyGame {}
  private class PartyMod {}
  private class PartyCapacity {}
- private static bool stopped;
+ private static bool stopped=false;
  private static Config config=new Config();
  private static Dispatcher ui=Dispatcher.CurrentDispatcher;
  private static PartyWindow partyWindow;
@@ -45,7 +45,7 @@ public class PartyProbe {
  private Dictionary<string,PartyMod> mods=new Dictionary<string,PartyMod>();
  private Dictionary<string,PartyCapacity> caps=new Dictionary<string,PartyCapacity>();
  private string modsPath="",capacityPath="",compareMessage="";
- private bool busy,binding,closed,familyLoading,analysisPaused;
+ private bool busy=false,binding=false,closed=false,familyLoading=false,analysisPaused=false;
  private int checkedFriends,totalFriends;
  private DispatcherTimer compareTimer,analysisTimer,gameFilterTimer,friendFilterTimer;
  private ListBox people; private TextBox search,gameSearch;
@@ -94,6 +94,6 @@ $suffix=@'
  }
 }
 '@
-Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core,System.Xaml,WindowsBase,PresentationFramework,PresentationCore,System.Web.Extensions -ErrorAction Stop
+Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core,System.Xaml,WindowsBase,PresentationFramework,PresentationCore,System.Web.Extensions -IgnoreWarnings -ErrorAction Stop
 [PartyProbe]::Run()
 Write-Host 'Embedded WPF constructor, group selection debounce, card width and cancellation verified with synthetic data (no Steam connection).'
