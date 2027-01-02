@@ -105,7 +105,7 @@ jobs:
           Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAssemblies System.Core -ErrorAction Stop
           [StorageProbe]::Run()
           Write-Host 'Storage grouping, activity, favorites, busy, unknown size and shared-folder checks passed.'
-      - name: Test embedded party page lifecycle on Windows
+      - name: Test embedded party UI and lifecycle on Windows
         shell: powershell
         run: ./tools/test-party.ps1
       - name: Sign release manifest
