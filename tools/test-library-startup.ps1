@@ -4,7 +4,7 @@ $sdk=Get-ChildItem -LiteralPath $root -Filter Playnite.SDK.dll -Recurse | Select
 if(-not $sdk){throw 'SDK assembly missing.'}
 Add-Type -AssemblyName WindowsBase,PresentationCore,PresentationFramework,System.Xaml,System.Web.Extensions,System.Security,System.IO.Compression.FileSystem
 [void][Reflection.Assembly]::LoadFrom($sdk.FullName)
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.3.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.4.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
  try {$code=$reader.ReadToEnd()} finally {$reader.Dispose()}

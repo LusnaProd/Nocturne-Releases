@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml,System.Web.Extensions,System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.15.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.16.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('SteamConnect.cs').Open())
  try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}
@@ -12,6 +12,7 @@ function Part($start,$end) {
 }
 $logic=(Part '            internal FrameworkElement Root;' '            private readonly Config account;')+
  (Part '            private readonly HashSet<string> selected=' '            private readonly Dictionary<string,PartyOwned> owned=')+
+ (Part '            private Action appendResults;' '            private string capacityPath=')+
  (Part '            private sealed class PartyCardWidth' '            private sealed class PartyImageEntry')+
  (Part '            private static SolidColorBrush B(' '            private BitmapImage ReadImage(')+
  (Part '            private static TextBlock T(' '            private void BindFriends()')
@@ -51,7 +52,7 @@ public class PartyProbe {
  private Dictionary<string,PartyCapacity> caps=new Dictionary<string,PartyCapacity>();
  private string modsPath="",capacityPath="",compareMessage="";
  private bool busy=false,binding=false,closed=false,familyLoading=false,analysisPaused=false;
- private int checkedFriends,totalFriends;
+ private int checkedFriends,totalFriends,displayLimit=36;
  private DispatcherTimer compareTimer,analysisTimer,gameFilterTimer,friendFilterTimer;
  private ListBox people; private TextBox search,gameSearch;
  private ComboBox players,mode,scope;
@@ -85,11 +86,14 @@ $suffix=@'
  }
  internal void Test(){
   if(Root==null)throw new Exception("Embedded mode unexpectedly created a window");
+  if(Descendants(Root).OfType<Button>().Any(b=>Object.Equals(b.Content,"Retour à l’accueil")))throw new Exception("Redundant back button displayed with sidebar");
   var surface=Root as DockPanel;
   if(surface==null||surface.Margin!=new Thickness(0)||surface.Opacity!=1||((SolidColorBrush)surface.Background).Color.A!=255||!surface.ClipToBounds)throw new Exception("Page surface is not fully opaque and clipped");
   var host=new ContentControl{Content=Root,HorizontalContentAlignment=HorizontalAlignment.Stretch,VerticalContentAlignment=VerticalAlignment.Stretch};surface.Measure(new Size(2200,1000));surface.Arrange(new Rect(0,0,2200,1000));
   var cols=surface.Children.OfType<Grid>().Single();
   if(cols.ActualWidth<2100||cols.MaxWidth!=Double.PositiveInfinity)throw new Exception("Party page still limited to fixed central width");
+  if(!NearResultsEnd(600,1500,1100)||NearResultsEnd(600,1500,1099)||NearResultsEnd(0,0,0)||NextPageLimit(36,100)!=72||NextPageLimit(72,100)!=100)throw new Exception("Infinite scroll thresholds failed");
+  if(players.Items.Count!=200||!Object.Equals(players.Items[199],"200 joueurs"))throw new Exception("Group size maximum not available");
   if(people==null||familyButton==null||compare==null||randomButton==null||resultsScroll==null)throw new Exception("Missing controls");
   var expanders=Descendants(Root).OfType<Expander>().ToList();
   if(expanders.Count!=2||expanders.Any(e=>e.IsExpanded))throw new Exception("Advanced controls are not collapsed by default");
@@ -113,7 +117,9 @@ $suffix=@'
  }
  public static void Run(){
   if(Application.Current==null)new Application();
-  partyWindow=new PartyWindow(config,true);partyWindow.Test();
+  Application.Current.Resources["NocturnePartySidebarReady"]=true;
+  partyWindow=new PartyWindow(config,true);
+  partyWindow.Test();
   if(partyWindow!=null)throw new Exception("Page reference was retained");
  }
 }
@@ -123,7 +129,7 @@ Add-Type -TypeDefinition ($prefix+$logic+$suffix) -Language CSharp -ReferencedAs
 Write-Host 'Embedded WPF constructor, group selection debounce, card width and cancellation verified with synthetic data (no Steam connection).'
 
 # Check the actual native-view hiding/restoring implementation used by Library Tools.
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.3.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.4.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
  try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}

@@ -20,13 +20,13 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.20/Nocturne_Manager_BETA_0.2.20.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.21/Nocturne_Manager_BETA_0.2.21.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
           NOCTURNE_SIGNING_KEY: ${{ secrets.NOCTURNE_SIGNING_KEY }}
         run: ./tools/sign-beta.ps1 -Mode Prepare
-      - name: Build and verify four-component release
+      - name: Build and verify five-component release
         shell: pwsh
         run: python tools/build-beta.py
       - name: Validate notification WPF templates
@@ -52,7 +52,7 @@ jobs:
         shell: powershell
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem, System.Core
-          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.3.pext'))
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.4.pext'))
           try {
             $reader = [IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
             try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -114,6 +114,32 @@ jobs:
       - name: Test embedded party page lifecycle on Windows
         shell: powershell
         run: ./tools/test-party.ps1
+      - name: Validate party sidebar button and selection styling
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml,System.IO.Compression.FileSystem
+          $zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_v0.9.17.pthm'))
+          try {
+            $r=[IO.StreamReader]::new($zip.GetEntry('Views/Sidebar.xaml').Open())
+            try {[xml]$sidebar=$r.ReadToEnd()} finally {$r.Dispose()}
+            $r=[IO.StreamReader]::new($zip.GetEntry('CustomControls/SidebarItem.xaml').Open())
+            try {[xml]$native=$r.ReadToEnd()} finally {$r.Dispose()}
+          } finally {$zip.Dispose()}
+          $ns=[Xml.XmlNamespaceManager]::new($sidebar.NameTable)
+          $ns.AddNamespace('w','http://schemas.microsoft.com/winfx/2006/xaml/presentation')
+          $ns.AddNamespace('x','http://schemas.microsoft.com/winfx/2006/xaml')
+          $button=$sidebar.SelectSingleNode("//w:Button[@x:Name='NocturnePartyButton']",$ns)
+          if(-not $button -or $button.Margin -ne '0,132,0,0' -or $button.Command -notmatch 'NocturnePartyCommand'){throw 'Party navigation missing.'}
+          $template=$button.SelectSingleNode('w:Button.Template/w:ControlTemplate',$ns)
+          $markup=$template.OuterXml
+          if($markup -notmatch 'xmlns:x='){ $markup=$markup.Replace('<ControlTemplate','<ControlTemplate xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"') }
+          if($markup -notmatch 'xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"'){ $markup=$markup.Replace('<ControlTemplate','<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"') }
+          $control=[Windows.Controls.Button]::new()
+          $control.Template=[Windows.Markup.XamlReader]::Parse($markup)
+          [void]$control.ApplyTemplate()
+          if(-not $control.Template.FindName('PartyHover',$control)){throw 'Party button template missing.'}
+          if($native.OuterXml -notmatch 'Value="216"' -or $native.OuterXml -notmatch 'Value="Party"'){throw 'Sidebar spacing or selected state missing.'}
+          Write-Host 'Party sidebar icon, command, spacing and visual template verified.'
       - name: Sign release manifest
         shell: pwsh
         env:
@@ -124,6 +150,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.20/Nocturne_Manager_BETA_0.2.20.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.20 beta"
+          git add -- beta/0.2.21/Nocturne_Manager_BETA_0.2.21.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.21 beta"
           git push origin HEAD:main
