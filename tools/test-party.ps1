@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml,System.Web.Extensions,System.IO.Compression.FileSystem
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.13.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.14.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('SteamConnect.cs').Open())
  try {$source=$reader.ReadToEnd()} finally {$reader.Dispose()}
@@ -10,7 +10,7 @@ function Part($start,$end) {
  if($a -lt 0 -or $b -le $a){throw 'Party implementation section missing'}
  $source.Substring($a,$b-$a)
 }
-$logic=(Part '            internal Window Window;' '            private readonly Config account;')+
+$logic=(Part '            internal FrameworkElement Root;' '            private readonly Config account;')+
  (Part '            private sealed class PartyCardWidth' '            private sealed class PartyImageEntry')+
  (Part '            private static SolidColorBrush B(' '            private BitmapImage ReadImage(')+
  (Part '            private static TextBlock T(' '            private void BindFriends()')
@@ -80,7 +80,7 @@ $suffix=@'
   }
  }
  internal void Test(){
-  if(Window!=null || Root==null)throw new Exception("Embedded mode unexpectedly created a window");
+  if(Root==null)throw new Exception("Embedded mode unexpectedly created a window");
   var surface=Root as DockPanel;
   if(surface==null||surface.Margin!=new Thickness(0)||surface.Opacity!=1||((SolidColorBrush)surface.Background).Color.A!=255||!surface.ClipToBounds)throw new Exception("Page surface is not fully opaque and clipped");
   var host=new ContentControl{Content=Root};host.Measure(new Size(1400,850));host.Arrange(new Rect(0,0,1400,850));
