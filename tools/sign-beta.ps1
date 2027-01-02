@@ -28,9 +28,9 @@ try {
         [IO.File]::WriteAllText($sourcePath,($source|ConvertTo-Json -Compress),$utf8)
         return
     }
-    $path=Join-Path $root 'beta/0.2.7/Nocturne_Manager_BETA_0.2.7.zip'
+    $path=Join-Path $root 'beta/0.2.8/Nocturne_Manager_BETA_0.2.8.zip'
     $bundleHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-    $payload=[ordered]@{schema=1;channel='beta';version='0.2.7';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.7/Nocturne_Manager_BETA_0.2.7.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.7'})}
+    $payload=[ordered]@{schema=1;channel='beta';version='0.2.8';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.8/Nocturne_Manager_BETA_0.2.8.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.8'})}
     $bytes=$utf8.GetBytes(($payload|ConvertTo-Json -Depth 6 -Compress))
     $sig=$rsa.SignData($bytes,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
     if(-not $rsa.VerifyData($bytes,$sig,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)){throw 'Signature self-test failed.'}
