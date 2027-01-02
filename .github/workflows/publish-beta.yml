@@ -118,3 +118,5 @@ jobs:
           git add -- beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
           git commit -m "Publish signed Nocturne Manager 0.2.16 beta"
           git push origin HEAD:main
+
+# Revalidate corrected CSharp 5 storage candidate before signing.
