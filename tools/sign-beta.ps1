@@ -28,9 +28,9 @@ try {
         [IO.File]::WriteAllText($sourcePath,($source|ConvertTo-Json -Compress),$utf8)
         return
     }
-    $path=Join-Path $root 'beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip'
+    $path=Join-Path $root 'beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip'
     $bundleHash=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
-    $payload=[ordered]@{schema=1;channel='beta';version='0.2.15';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.15/Nocturne_Manager_BETA_0.2.15.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.15'})}
+    $payload=[ordered]@{schema=1;channel='beta';version='0.2.16';bundleUrl='https://raw.githubusercontent.com/LusnaProd/Nocturne-Releases/main/beta/0.2.16/Nocturne_Manager_BETA_0.2.16.zip';sha256=$bundleHash;components=@([ordered]@{id='NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7';name='Nocturne Manager';kind='extension';version='0.2.16'},[ordered]@{id='NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa';name='Nocturne Library Tools';kind='extension';version='0.8.0'})}
     $bytes=$utf8.GetBytes(($payload|ConvertTo-Json -Depth 6 -Compress))
     $sig=$rsa.SignData($bytes,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
     if(-not $rsa.VerifyData($bytes,$sig,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)){throw 'Signature self-test failed.'}
