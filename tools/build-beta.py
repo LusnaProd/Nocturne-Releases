@@ -2,7 +2,7 @@
 import base64, hashlib, io, json, pathlib, zipfile, xml.etree.ElementTree as ET
 from verify import names_ok, scan, parse_yaml, SENSITIVE_BASENAME
 root=pathlib.Path('.')
-version='0.2.19'
+version='0.2.20'
 out=root/'beta'/version
 out.mkdir(parents=True,exist_ok=True)
 source=json.loads((root/'feeds/source-v2.json').read_text(encoding='utf-8'))
@@ -17,9 +17,9 @@ def pack(files):
  return b.getvalue()
 specs=[
  ('Nocturne_Manager_v0.2.16.pext','NocturneManager_01c870bb-c69b-4cdf-acbb-a3b6fed93db7','Nocturne Manager','0.2.16',{'Bridge.cs','CREDITS.txt','Center.ps1','Inventory.json','LISEZ-MOI.txt','ManagerCore.ps1','NocturneManager.psm1','RemoteFetch.ps1','Worker.ps1','extension.yaml'}),
- ('Nocturne_Library_Tools_v0.8.2.pext','NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa','Nocturne Library Tools','0.8.2',{'CREDITS.txt','CatalogStatisticsReader.ps1','DiscoveryProvider.cs','Initialize.ps1','LISEZ-MOI.txt','LibraryTools.cs','LibraryTools.psm1','NocturneDiscoveryProvider.dll','extension.yaml'}),
+ ('Nocturne_Library_Tools_v0.8.3.pext','NocturneLibraryTools_1dee6f01-8fac-4b2d-8390-d380b4e470aa','Nocturne Library Tools','0.8.3',{'CREDITS.txt','CatalogStatisticsReader.ps1','DiscoveryProvider.cs','Initialize.ps1','LISEZ-MOI.txt','LibraryTools.cs','LibraryTools.psm1','NocturneDiscoveryProvider.dll','extension.yaml'}),
  ('Nocturne_Devices_v0.1.4.pext','NocturneDevices_f7426be6-897b-48ce-89bf-2ed53b30d479','Nocturne Devices','0.1.4',{'CREDITS.txt','Devices.cs','Devices.psm1','Initialize.ps1','LISEZ-MOI.txt','extension.yaml'}),
- ('Nocturne_Universal_Connect_v0.6.14.pext','NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602','Nocturne Universal Connect','0.6.14',{'CREDITS.txt','CatalogReader.ps1','LISEZ-MOI.txt','SteamConnect.cs','SteamConnect.psm1','extension.yaml'})
+ ('Nocturne_Universal_Connect_v0.6.15.pext','NocturneSteamConnect_32c182eb-9a9c-4380-b07f-ef7edea6c602','Nocturne Universal Connect','0.6.15',{'CREDITS.txt','CatalogReader.ps1','LISEZ-MOI.txt','SteamConnect.cs','SteamConnect.psm1','extension.yaml'})
 ]
 packages={};components=[]
 for filename,id,name,v,allowlist in specs:

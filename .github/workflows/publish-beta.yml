@@ -20,7 +20,7 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.19/Nocturne_Manager_BETA_0.2.19.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.20/Nocturne_Manager_BETA_0.2.20.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
@@ -52,7 +52,7 @@ jobs:
         shell: powershell
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem, System.Core
-          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.2.pext'))
+          $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Library_Tools_v0.8.3.pext'))
           try {
             $reader = [IO.StreamReader]::new($zip.GetEntry('LibraryTools.cs').Open())
             try { $source = $reader.ReadToEnd() } finally { $reader.Dispose() }
@@ -108,6 +108,9 @@ jobs:
       - name: Compile complete Universal Connect and test startup on Windows
         shell: powershell
         run: ./tools/test-universal-startup.ps1
+      - name: Compile complete Library Tools on Windows
+        shell: powershell
+        run: ./tools/test-library-startup.ps1
       - name: Test embedded party page lifecycle on Windows
         shell: powershell
         run: ./tools/test-party.ps1
@@ -121,6 +124,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.19/Nocturne_Manager_BETA_0.2.19.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.19 beta"
+          git add -- beta/0.2.20/Nocturne_Manager_BETA_0.2.20.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.20 beta"
           git push origin HEAD:main

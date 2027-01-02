@@ -9,7 +9,7 @@ $sdk=Get-ChildItem -LiteralPath $root -Filter Playnite.SDK.dll -Recurse | Select
 if(-not $sdk){throw 'SDK assembly missing.'}
 Add-Type -AssemblyName WindowsBase,PresentationCore,PresentationFramework,System.Xaml,System.Web.Extensions,System.Security,System.IO.Compression.FileSystem
 [void][Reflection.Assembly]::LoadFrom($sdk.FullName)
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.14.pext'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $PWD 'candidate/Nocturne_Universal_Connect_v0.6.15.pext'))
 try {
  $reader=[IO.StreamReader]::new($zip.GetEntry('SteamConnect.cs').Open())
  try {$code=$reader.ReadToEnd()} finally {$reader.Dispose()}
