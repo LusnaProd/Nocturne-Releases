@@ -2,7 +2,7 @@
 import base64, hashlib, io, json, pathlib, re, sys, zipfile, xml.etree.ElementTree as ET
 from verify import names_ok, scan, parse_yaml, SENSITIVE_BASENAME
 root=pathlib.Path('.')
-version='0.2.9'
+version='0.2.10'
 p=root/'candidate'/('Nocturne_Manager_v'+version+'.pext')
 out=root/'beta'/version
 out.mkdir(parents=True,exist_ok=True)
