@@ -16,7 +16,7 @@ jobs:
       - name: Refuse overwriting a published version
         shell: pwsh
         run: |
-          if (Test-Path 'beta/0.2.7/Nocturne_Manager_BETA_0.2.7.zip') { throw 'Version already published.' }
+          if (Test-Path 'beta/0.2.8/Nocturne_Manager_BETA_0.2.8.zip') { throw 'Version already published.' }
       - name: Export pinned public key
         shell: pwsh
         env:
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- beta/0.2.7/Nocturne_Manager_BETA_0.2.7.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
-          git commit -m "Publish signed Nocturne Manager 0.2.7 beta"
+          git add -- beta/0.2.8/Nocturne_Manager_BETA_0.2.8.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
+          git commit -m "Publish signed Nocturne Manager 0.2.8 beta"
           git push origin HEAD:main
