@@ -153,3 +153,5 @@ jobs:
           git add -- beta/0.2.21/Nocturne_Manager_BETA_0.2.21.zip feeds/official-public-key.xml feeds/source-v2.json feeds/beta-v2.json
           git commit -m "Publish signed Nocturne Manager 0.2.21 beta"
           git push origin HEAD:main
+
+# Test retry: construct Unicode dash in Windows PowerShell without relying on script encoding.

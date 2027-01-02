@@ -42,9 +42,9 @@ if([System.Windows.Application]::Current.Resources.Contains('NocturneRequestHome
 # Exercise exact production capacity parsers, including range and three-digit limits.
 $engine=[Nocturne.SteamConnect.V057.Engine]
 $parse=$engine.GetMethod('PartyParseCapacity',[Reflection.BindingFlags]'Static,NonPublic')
-foreach($case in @(@('2-8',2,8),@('2–128',2,128),@('200',2,200))){
+foreach($case in @(@('2-8',2,8),@(('2'+[char]0x2013+'128'),2,128),@('200',2,200))){
  $args2=@([string]$case[0],[int]0,[int]0)
- if(-not $parse.Invoke($null,$args2) -or $args2[1] -ne $case[1] -or $args2[2] -ne $case[2]){throw 'Capacity parser mismatch.'}
+ $ok=$parse.Invoke($null,$args2);if(-not $ok -or $args2[1] -ne $case[1] -or $args2[2] -ne $case[2]){throw ('Capacity parser mismatch: expected '+$case[1]+'-'+$case[2]+', got '+$args2[1]+'-'+$args2[2]+'; parsed='+$ok)}
 }
 foreach($bad in @('unknown','8-2','0','1001','128 players per team')){
  $args2=@([string]$bad,[int]0,[int]0)
